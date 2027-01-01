@@ -1,5 +1,7 @@
 const MODES = ["Spearmace", "Mace", "Diamond SMP", "Sword", "UHC", "High Tier Cart", "Vanilla"];
 const SHORT = {"Spearmace":"Spear", "Mace":"Mace", "Diamond SMP":"DiaSMP", "Sword":"Sword", "UHC":"UHC", "High Tier Cart":"HT Cart", "Vanilla":"Vanilla"};
+const MODE_ICON = {"Spearmace":"⚡", "Mace":"🔨", "Diamond SMP":"💎", "Sword":"🗡️", "UHC":"🍎", "High Tier Cart":"🛒", "Vanilla":"⛏️"};
+const modeLabel = mode => mode === "Overall" ? "🏆 Overall" : `${MODE_ICON[mode]} ${mode}`;
 const POINTS = {HT1:60, LT1:45, HT2:30, LT2:20, HT3:10, LT3:6, HT4:4, LT4:3, HT5:2, LT5:1, "N/A":0};
 const TITLES = ["Combat Grandmaster", "Combat Master", "Combat Ace"];
 const INITIAL = [
@@ -30,9 +32,10 @@ document.querySelectorAll("[data-screen]").forEach(el=>el.addEventListener("clic
 
 function modeTabs(){
   const items=["Overall",...MODES];
-  document.querySelector("#filters").innerHTML=items.map(mode=>`<button class="filter ${activeMode===mode?"active":""}" data-mode="${esc(mode)}">${esc(mode)}</button>`).join("");
+  document.querySelector("#filters").innerHTML=items.map(mode=>`<button class="filter ${activeMode===mode?"active":""}" data-mode="${esc(mode)}"><span class="filter-icon">${mode === "Overall" ? "🏆" : MODE_ICON[mode]}</span>${esc(mode)}</button>`).join("");
+  document.querySelector("#board-title").innerHTML=`<span class="active-mode-icon">${activeMode === "Overall" ? "🏆" : MODE_ICON[activeMode]}</span>${esc(activeMode)}`;
   document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{
-    activeMode=button.dataset.mode; document.querySelector("#board-title").textContent=activeMode; modeTabs(); render();
+    activeMode=button.dataset.mode; modeTabs(); render();
   }));
 }
 
@@ -81,7 +84,7 @@ function render(){
     shown.sort((a,b)=>pointsForTier(b.tiers[activeMode])-pointsForTier(a.tiers[activeMode])||a.player.localeCompare(b.player));
   }
   const overall=activeMode==="Overall", table=document.querySelector(".table-head"), list=document.querySelector("#player-list"), board=document.querySelector("#tier-board"), podium=document.querySelector("#podium");
-  table.style.display=overall?"grid":"none"; board.style.display=overall?"none":"grid";
+  table.style.display=overall?"grid":"none"; list.style.display=overall?"flex":"none"; board.style.display=overall?"none":"grid";
   const showPodium=overall&&selectedTier==="All"&&!search;
   podium.style.display=showPodium?"grid":"none";
   if(showPodium){const leaders=overallOrder().slice(0,3);podium.innerHTML=leaders.map((player,place)=>podiumMarkup(player,place)).join("");list.innerHTML=overallOrder().slice(3).map((player,index)=>playerMarkup(player,index+3)).join("")||`<div class="empty">No other players yet.</div>`;}
