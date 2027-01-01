@@ -17,20 +17,21 @@ Overall points add each player's tier score across the seven modes: HT1 60, LT1 
 
 In Discord, use `/test tier:<tier> player:<Minecraft username> mode:<gamemode> notes:<optional>`. For example, `/test tier:HT3 player:Steve mode:Sword`. The command replaces that player's tier in the selected mode, then commits the result to GitHub. The Pages workflow deploys the updated leaderboard automatically. Only members with Manage Server or the configured tester role can publish results.
 
-## Connect the bot to GitHub Pages
+## Host the bot on Bot-Hosting.net
 
-1. Create a Discord application and bot in the [Discord Developer Portal](https://discord.com/developers/applications), then invite it to Glide Crew with the `bot` and `applications.commands` scopes. It needs permission to view channels and send messages.
-2. Run the bot as an always-on Python service using `uvicorn main:app --host 0.0.0.0 --port $PORT` and install dependencies from `requirements.txt`.
-3. Set these environment variables on the bot host: `DISCORD_TOKEN`, `DISCORD_GUILD_ID` (Glide Crew server ID), `GITHUB_TOKEN` (fine-grained token with Contents: Read and write for `Happypickels/glide-tiers`), `GITHUB_REPOSITORY=Happypickels/glide-tiers`, and optionally `TESTER_ROLE_ID` (the Glide Crew tester role ID). Keep tokens private and add them only as host secrets.
-4. Restart the bot after setting variables. Guild slash commands should show up shortly. If `TESTER_ROLE_ID` is omitted, only members with Manage Server can publish results.
+1. Create an application and bot in the [Discord Developer Portal](https://discord.com/developers/applications). Invite it to Glide Crew with the `bot` and `applications.commands` scopes.
+2. In Bot-Hosting.net, create a Python application from the `Happypickels/glide-tiers` GitHub repository and branch `main`.
+3. In Startup, set the override command to `uvicorn main:app --host 0.0.0.0 --port $SERVER_PORT`. The host installs the pinned packages from `requirements.txt` at startup.
+4. In Environment, set `DISCORD_TOKEN` (Secret), `DISCORD_GUILD_ID` (Glide Crew server ID), `GITHUB_TOKEN` (Secret; fine-grained GitHub token with Contents: Read and write for this repository), and `GITHUB_REPOSITORY=Happypickels/glide-tiers`. Optionally set `TESTER_ROLE_ID` to limit publishing to a tester role. Keep both tokens in the host's Secret fields.
+5. Start the application. Guild slash commands should appear shortly. Without `TESTER_ROLE_ID`, only members with Manage Server can publish results.
 
-GitHub Pages updates start when the bot's token commits to `data/results.json`. Use a personal or app token that is allowed to trigger Actions workflows; the built-in `GITHUB_TOKEN` may not start the Pages workflow for a push made by an action.
+Each result commit to `data/results.json` starts the GitHub Pages workflow. The Bot-Hosting free plan is listed as always on, but it requires manual renewal every four days and has one deployment with 256 MB RAM and 25% CPU. Renew it in the host panel to keep the bot running.
 
 ## Free website hosting with GitHub Pages
 
 The included `.github/workflows/pages.yml` publishes the static site on every push to `main`. The public repository is `Happypickels/glide-tiers` and the site URL is `https://happypickels.github.io/glide-tiers/`.
 
-GitHub Pages serves the website files for free. It does not run the Python API or Discord bot, so the bot must run on a separate always-on host. `render.yaml` is a Render web service template; set the environment secrets above when deploying it.
+GitHub Pages serves the website files for free. It does not run the Python API or Discord bot, so the bot runs separately on Bot-Hosting.net.
 
 ## Notes
 
