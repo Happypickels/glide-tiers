@@ -10,6 +10,12 @@ services:
         sync: false
       - key: DISCORD_GUILD_ID
         sync: false
+      - key: TESTER_ROLE_ID
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_REPOSITORY
+        value: Happypickels/glide-tiers
       - key: DATABASE_PATH
         value: /var/data/glide_tiers.db
     disk:

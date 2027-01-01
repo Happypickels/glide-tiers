@@ -114,8 +114,11 @@ document.querySelector("#search").addEventListener("input",render);
 document.querySelector("#tier-filter").addEventListener("change",render);
 document.querySelector(".dialog-close").addEventListener("click",()=>document.querySelector("#player-dialog").close());
 document.querySelector("#player-dialog").addEventListener("click",event=>{if(event.target===event.currentTarget)event.currentTarget.close();});
-fetch("api/results").then(response=>response.ok?response.json():Promise.reject()).then(rows=>{
+fetch("data/results.json").then(response=>response.ok?response.json():Promise.reject()).then(rows=>{
+  if(rows.length&&rows[0].tiers){players=rows.map(player=>({player:player.player,tiers:player.tiers}));render();}
+  else{const grouped=new Map();rows.forEach(row=>{if(!grouped.has(row.player))grouped.set(row.player,{player:row.player,tiers:{}});grouped.get(row.player).tiers[row.mode]=row.tier.toUpperCase();});if(grouped.size){players=[...grouped.values()];render();}}
+}).catch(()=>fetch("/api/results").then(response=>response.ok?response.json():Promise.reject()).then(rows=>{
   const grouped=new Map();
   rows.forEach(row=>{if(!grouped.has(row.player))grouped.set(row.player,{player:row.player,tiers:{}});grouped.get(row.player).tiers[row.mode]=row.tier.toUpperCase();});
   if(grouped.size){players=[...grouped.values()];render();}
-}).catch(()=>{});
+}).catch(()=>{}));

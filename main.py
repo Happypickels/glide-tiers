@@ -1,5 +1,9 @@
 import os
 import sqlite3
+import json
+import base64
+import urllib.error
+import urllib.request
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -78,38 +82,83 @@ class GlideBot(discord.Client):
 bot = GlideBot() if os.getenv("DISCORD_TOKEN") else None
 
 if bot:
-    test = app_commands.Group(name="test", description="Manage a Glide Tiers player test")
-
-    @test.command(name="start", description="Start and announce a player test")
-    @app_commands.describe(player="Minecraft username", mode="Gamemode being tested")
-    @app_commands.choices(mode=[app_commands.Choice(name=m, value=m) for m in MODES])
-    async def start_test(interaction: discord.Interaction, player: str, mode: app_commands.Choice[str]):
-        bot.sessions[interaction.channel_id] = {"player": player, "mode": mode.value, "tester": interaction.user.display_name}
-        embed = discord.Embed(title="⚔ Test in progress", color=0xA8F15A)
-        embed.description = f"**{player}** is being tested in **{mode.value}**."
-        embed.set_footer(text=f"Tester: {interaction.user.display_name}  •  Finish with /test finish")
-        await interaction.response.send_message(embed=embed)
-
-    @test.command(name="finish", description="Record the completed test on the Glide Tiers website")
-    @app_commands.describe(tier="Awarded tier", notes="Optional test notes")
+    @bot.tree.command(name="test", description="Publish a completed player test to Glide Tiers")
+    @app_commands.describe(tier="Awarded tier", player="Minecraft username", mode="Gamemode tested", notes="Optional test notes")
     @app_commands.choices(tier=[app_commands.Choice(name=t, value=t) for t in TIERS])
-    async def finish_test(interaction: discord.Interaction, tier: app_commands.Choice[str], notes: str = ""):
-        session = bot.sessions.get(interaction.channel_id)
-        if not session:
-            await interaction.response.send_message("No active test in this channel. Start one with `/test start`.", ephemeral=True)
+    @app_commands.choices(mode=[app_commands.Choice(name=m, value=m) for m in MODES])
+    async def publish_test(interaction: discord.Interaction, tier: app_commands.Choice[str], player: str,
+                           mode: app_commands.Choice[str], notes: str = ""):
+        if interaction.guild is None:
+            await interaction.response.send_message("Run this command inside the Glide Crew server.", ephemeral=True)
             return
-        with db() as conn:
-            conn.execute("INSERT INTO results(player, discord_id, mode, tier, tester, notes, created_at) VALUES(?,?,?,?,?,?,?)",
-                         (session["player"], None, session["mode"], tier.value, session["tester"], notes[:500], datetime.now(timezone.utc).isoformat()))
-        del bot.sessions[interaction.channel_id]
-        embed = discord.Embed(title="✦ Test complete", color=0xA8F15A)
-        embed.description = f"**{session['player']}** earned **{tier.value}** in **{session['mode']}**."
+        role_id = os.getenv("TESTER_ROLE_ID")
+        has_tester_role = bool(role_id and any(str(role.id) == role_id for role in getattr(interaction.user, "roles", [])))
+        is_manager = bool(getattr(getattr(interaction.user, "guild_permissions", None), "manage_guild", False))
+        if not (has_tester_role or is_manager):
+            await interaction.response.send_message("Only approved testers can publish tier results.", ephemeral=True)
+            return
+        player = player.strip()
+        if not player or len(player) > 16 or any(ch.isspace() for ch in player):
+            await interaction.response.send_message("Enter a valid Minecraft username (1–16 characters, no spaces).", ephemeral=True)
+            return
+        created_at = datetime.now(timezone.utc).isoformat()
+        record = {"player": player, "mode": mode.value, "tier": tier.value, "tester": interaction.user.display_name,
+                  "notes": notes[:500], "created_at": created_at}
+        await interaction.response.defer()
+        try:
+            with db() as conn:
+                conn.execute("INSERT INTO results(player, discord_id, mode, tier, tester, notes, created_at) VALUES(?,?,?,?,?,?,?)",
+                             (player, str(interaction.user.id), mode.value, tier.value, interaction.user.display_name,
+                              notes[:500], created_at))
+            await __import__("asyncio").to_thread(publish_result_to_github, record)
+        except Exception as exc:
+            print(f"Could not publish test result: {exc}")
+            await interaction.edit_original_response(
+                content="I couldn't publish that result to the website. The GitHub sync may need its token or permission configured; ask a server admin to check the bot logs.")
+            return
+        embed = discord.Embed(title="✦ Test result published", color=0xF4C542)
+        embed.description = f"**{player}** earned **{tier.value}** in **{mode.value}**."
+        embed.set_footer(text=f"Tested by {interaction.user.display_name} · Glide Tiers is updating")
         if notes:
             embed.add_field(name="Notes", value=notes[:500], inline=False)
-        embed.set_footer(text="Result is now live on Glide Tiers")
-        await interaction.response.send_message(embed=embed)
+        await interaction.edit_original_response(embed=embed)
 
-    bot.tree.add_command(test)
+
+def github_request(path, method="GET", payload=None):
+    token = os.getenv("GITHUB_TOKEN")
+    repository = os.getenv("GITHUB_REPOSITORY", "Happypickels/glide-tiers")
+    if not token:
+        raise RuntimeError("GITHUB_TOKEN is not configured")
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repository}/contents/{path}",
+        data=json.dumps(payload).encode() if payload is not None else None,
+        method=method,
+        headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                 "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Glide-Tiers-Bot",
+                 "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return json.loads(response.read())
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode(errors="replace")
+        raise RuntimeError(f"GitHub API returned {exc.code}: {detail[:300]}") from exc
+
+
+def publish_result_to_github(record):
+    path = "data/results.json"
+    current = github_request(path)
+    rows = json.loads(base64.b64decode(current["content"]).decode("utf-8"))
+    if rows and "tiers" in rows[0]:
+        rows = [{"player": player["player"], "mode": mode, "tier": tier,
+                 "tester": "Glide Tiers", "notes": "Imported leaderboard result", "created_at": ""}
+                for player in rows for mode, tier in player["tiers"].items()]
+    rows = [row for row in rows if not (row["player"].casefold() == record["player"].casefold()
+                                        and row["mode"] == record["mode"])]
+    rows.append(record)
+    content = json.dumps(rows, ensure_ascii=False, indent=2) + "\n"
+    github_request(path, "PUT", {"message": f"Publish {record['player']} {record['mode']} test result",
+                                  "content": base64.b64encode(content.encode()).decode(), "sha": current["sha"],
+                                  "branch": os.getenv("GITHUB_BRANCH", "main")})
 
 
 @asynccontextmanager
