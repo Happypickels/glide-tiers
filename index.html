@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#11120f"><title>Glide Tiers — Player rankings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <div class="ambient"></div>
+  <header class="topbar">
+    <a class="wordmark" href="#home" data-screen="home"><span class="logo-cube">G</span><span>GLIDE <b>TIERS</b></span></a>
+    <nav class="main-nav" aria-label="Main navigation"><button class="nav-tab active" data-screen="home">Home</button><button class="nav-tab" data-screen="rankings">Rankings</button></nav>
+    <a class="discord-link" href="https://discord.com" target="_blank" rel="noreferrer">Discord <span>↗</span></a>
+  </header>
+  <main class="page">
+    <section id="home-screen" class="screen active-screen">
+      <div class="home-hero">
+        <div class="hero-copy"><span class="kicker"><i class="live-dot"></i> MINECRAFT PVP · COMMUNITY LADDER</span><h1>Earn your<br><em>place.</em></h1><p>Six modes. Real tests. One clean leaderboard. See where you stand and who’s climbing.</p><div class="hero-actions"><button class="button primary" data-screen="rankings">View rankings <span>↗</span></button><a class="button-link" href="https://discord.com" target="_blank" rel="noreferrer">Find a tester <span>↗</span></a></div><div class="hero-mini-stats"><div><b id="home-player-count">08</b><span>PLAYERS</span></div><div><b>06</b><span>GAME MODES</span></div><div><b id="home-tier-count">40</b><span>TIERS EARNED</span></div></div></div>
+        <div class="hero-art" aria-hidden="true"><div class="art-grid"></div><div class="art-glow"></div><div class="ring ring-one"></div><div class="ring ring-two"></div><div class="voxel voxel-back"></div><div class="voxel voxel-main"><span>G</span></div><i class="star star-one">✦</i><i class="star star-two">✧</i><div class="float-label label-live"><i class="live-dot"></i> TESTING LIVE</div><div class="float-label label-tier"><b>HT1</b><span>TOP<br>TIER</span></div><small class="art-index">GLIDE / PVP LADDER</small></div>
+      </div>
+      <section class="home-preview"><div class="preview-heading"><div><span class="kicker">THE BOARD</span><h2>Top of the climb</h2></div><button class="text-button" data-screen="rankings">Full rankings <span>↗</span></button></div><div class="preview-cards" id="home-top"></div></section>
+      <section class="home-modes"><div class="preview-heading"><div><span class="kicker">SIX WAYS TO PLAY</span><h2>Pick your arena</h2></div><button class="text-button" data-screen="rankings">Browse tiers <span>↗</span></button></div><div class="home-mode-grid">
+        <article class="home-mode"><span class="mode-icon">ϟ</span><div><h3>Spearmace</h3><p>Reach, spacing, and clean hits.</p></div><span class="mode-number">01</span></article>
+        <article class="home-mode"><span class="mode-icon">◆</span><div><h3>Mace</h3><p>Commit to the drop and land it.</p></div><span class="mode-number">02</span></article>
+        <article class="home-mode"><span class="mode-icon">⬡</span><div><h3>Diamond SMP</h3><p>Stay sharp through a longer fight.</p></div><span class="mode-number">03</span></article>
+        <article class="home-mode"><span class="mode-icon">⚔</span><div><h3>Sword</h3><p>Timing, aim, and fundamentals.</p></div><span class="mode-number">04</span></article>
+        <article class="home-mode"><span class="mode-icon">✚</span><div><h3>UHC</h3><p>Adapt fast and make every move count.</p></div><span class="mode-number">05</span></article>
+        <article class="home-mode"><span class="mode-icon">▰</span><div><h3>High Tier Cart</h3><p>Keep control when the pace gets wild.</p></div><span class="mode-number">06</span></article>
+      </div></section>
+      <section class="home-guide"><div class="guide-heading"><span class="kicker">HOW THE LADDER WORKS</span><h2>Test. Tier. <em>Repeat.</em></h2></div><div class="guide-steps"><article><span>01</span><div><b>Find a tester</b><p>Start a test with a community tester in Discord.</p></div></article><article><span>02</span><div><b>Play your mode</b><p>Run the set and show what you can do.</p></div></article><article><span>03</span><div><b>Get ranked</b><p>Your tier is added to the board after the test.</p></div></article></div><div class="tier-key"><div><b>HT</b><span>High tier</span></div><div><b>LT</b><span>Low tier</span></div><p>Tier 1 is the highest bracket. Tier 5 is the starting bracket.</p></div></section>
+      <div class="home-note"><span>01 / TEST IN DISCORD</span><span>02 / EARN A TIER</span><span>03 / SHOW UP HERE ↗</span></div>
+    </section>
+    <section id="rankings-screen" class="screen">
+      <div class="rank-title"><div><span class="kicker">THE GLIDE TIERS LADDER</span><h1>Rankings<span>.</span></h1><p>Every player. Every mode. Updated when a test wraps.</p></div><button class="back-home" data-screen="home">← Home</button></div>
+      <div class="rank-stats"><div><b id="player-count">08</b><span>PLAYERS</span></div><div><b>06</b><span>GAME MODES</span></div><div><b id="test-count">40</b><span>TIERS EARNED</span></div><div class="sync-note"><i class="live-dot"></i> SYNCED WITH DISCORD</div></div>
+      <section class="rankings" aria-label="Player rankings">
+        <div class="list-heading"><div><span class="kicker">PLAYER DIRECTORY</span><h2 id="board-title">Overall</h2></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search players" aria-label="Search players"></label></div>
+        <div class="filters" id="filters" aria-label="Filter by game mode"></div>
+        <div class="list-tools"><label for="tier-filter">SHOW TIER</label><select id="tier-filter"><option value="All">All tiers</option><option>HT1</option><option>LT1</option><option>HT2</option><option>LT2</option><option>HT3</option><option>LT3</option><option>HT4</option><option>LT4</option><option>HT5</option><option>LT5</option><option>N/A</option></select><span class="sort-hint">Choose a tier to group matching players</span></div>
+        <div class="table-head"><span>PLAYER</span><span class="tier-headings" id="tier-headings"></span><span class="head-link">PROFILE</span></div>
+        <div id="player-list" class="player-list" aria-live="polite"></div>
+        <div id="tier-board" class="tier-board" aria-live="polite"></div>
+        <div class="list-foot"><span><i class="live-dot"></i> RESULTS FROM THE GLIDE TIERS COMMUNITY</span><span id="showing-count"></span></div>
+      </section>
+    </section>
+    <footer><a class="wordmark small" href="#home" data-screen="home"><span class="logo-cube">G</span><span>GLIDE <b>TIERS</b></span></a><span>PLAY WELL. CLIMB HIGHER.</span><a href="#home" data-screen="home">BACK TO TOP ↑</a></footer>
+  </main>
+  <dialog id="player-dialog" class="player-dialog">
+    <button class="dialog-close" aria-label="Close player details">×</button>
+    <div class="dialog-player"><img id="dialog-head" alt=""><div><span id="dialog-rank" class="dialog-rank"></span><h2 id="dialog-name"></h2><a id="dialog-profile" target="_blank" rel="noreferrer">NameMC profile ↗</a></div></div>
+    <div class="dialog-rule"></div><span class="kicker">TIER BREAKDOWN</span><div id="dialog-tiers" class="dialog-tiers"></div>
+  </dialog>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
