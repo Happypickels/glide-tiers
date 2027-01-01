@@ -6,6 +6,8 @@ The supplied player list is loaded once into the database on first startup. Thei
 
 The frontend has a Home screen and a Rankings screen. Rankings defaults to Overall and can be narrowed by game mode or by an individual tier (HT1 through LT5).
 
+Overall points add each player's tier score across the seven modes: HT1 60, LT1 45, HT2 30, LT2 20, HT3 10, LT3 6, HT4 4, LT4 3, HT5 2, LT5 1, and N/A or an untested mode 0. Overall sorts by total points. The first three receive the Combat Grandmaster, Combat Master, and Combat Ace titles.
+
 ## Run locally
 
 1. Install Python 3.11 or newer and run `pip install -r requirements.txt`.

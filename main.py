@@ -12,17 +12,17 @@ from fastapi.staticfiles import StaticFiles
 
 ROOT = Path(__file__).parent
 DB_PATH = os.getenv("DATABASE_PATH", str(ROOT / "glide_tiers.db"))
-MODES = ["Spearmace", "Mace", "Diamond SMP", "Sword", "UHC", "High Tier Cart"]
+MODES = ["Spearmace", "Mace", "Diamond SMP", "Sword", "UHC", "High Tier Cart", "Vanilla"]
 TIERS = ["HT1", "LT1", "HT2", "LT2", "HT3", "LT3", "HT4", "LT4", "HT5", "LT5"]
 SEED_PLAYERS = {
     "Chronovar": {"Spearmace": "LT4", "Mace": "LT5", "Diamond SMP": "LT4", "Sword": "LT4", "UHC": "HT4"},
     "gigabagga": {"Spearmace": "LT4", "Mace": "LT3", "Diamond SMP": "HT5", "Sword": "LT3", "UHC": "LT5"},
     "wxrple": {"Spearmace": "LT3", "Mace": "LT4", "Diamond SMP": "LT4", "Sword": "HT5", "UHC": "HT5", "High Tier Cart": "LT4"},
-    "glidestriker": {"Spearmace": "HT3", "Mace": "LT2", "Diamond SMP": "LT3", "Sword": "LT3", "UHC": "HT4", "High Tier Cart": "LT3"},
+    "glidestriker": {"Spearmace": "HT3", "Mace": "LT2", "Diamond SMP": "LT3", "Sword": "LT3", "UHC": "HT4", "High Tier Cart": "LT3", "Vanilla": "LT3"},
     "miniiionen": {"Spearmace": "LT4", "Mace": "N/A", "Diamond SMP": "N/A", "Sword": "HT5", "UHC": "HT5", "High Tier Cart": "N/A"},
     "Hieuphoria": {"Spearmace": "LT3", "Mace": "LT4", "Diamond SMP": "HT5", "Sword": "HT5", "UHC": "LT4", "High Tier Cart": "HT5"},
     "Offline875A": {"Spearmace": "LT4", "Mace": "HT5", "Diamond SMP": "LT4", "Sword": "HT4", "UHC": "LT4", "High Tier Cart": "HT5"},
-    "Happypickels": {"Spearmace": "HT4", "Mace": "LT4", "Diamond SMP": "HT3", "Sword": "LT3", "UHC": "HT3", "High Tier Cart": "HT4"},
+    "Happypickels": {"Spearmace": "HT4", "Mace": "LT4", "Diamond SMP": "HT3", "Sword": "LT3", "UHC": "HT3", "High Tier Cart": "HT4", "Vanilla": "HT3"},
 }
 
 
@@ -46,6 +46,14 @@ def setup_db():
                     conn.execute("INSERT INTO results(player, discord_id, mode, tier, tester, notes, created_at) VALUES(?,?,?,?,?,?,?)",
                                  (player, None, mode, tier.upper(), "Glide Tiers", "Owner-provided tier list", imported_at))
             conn.execute("INSERT INTO site_seed(name) VALUES('initial_players_v1')")
+        if not conn.execute("SELECT 1 FROM site_seed WHERE name='vanilla_results_v1'").fetchone():
+            vanilla_results = [("glidestriker", "LT3"), ("Happypickels", "HT3")]
+            for player, tier in vanilla_results:
+                conn.execute("""INSERT INTO results(player, discord_id, mode, tier, tester, notes, created_at)
+                    SELECT ?, NULL, 'Vanilla', ?, 'Glide Tiers', 'Owner-provided tier list', ?
+                    WHERE NOT EXISTS (SELECT 1 FROM results WHERE player=? AND mode='Vanilla')""",
+                    (player, tier, datetime.now(timezone.utc).isoformat(), player))
+            conn.execute("INSERT INTO site_seed(name) VALUES('vanilla_results_v1')")
 
 
 class GlideBot(discord.Client):
